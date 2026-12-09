@@ -13,6 +13,15 @@ export class StageSettlement {
 
   settleChapter(gameState, adDoubleUsed = false) {
     const ch = gameState.currentChapter;
+    // 下播行动已经耗尽的状态不能被章末奖励救回，落定结局也不能重算。
+    const stoppedResult = () => ({
+      chapter: ch, netFansGain: 0, netWalletGain: 0,
+      totalFans: gameState.fiveDim.fans, totalWallet: gameState.fiveDim.wallet,
+      fanComposition: gameState.fanComposition, isPromoted: false, canOvertime: false,
+      isCleared: gameState.isCleared, triggeredEnding: gameState.triggeredEnding,
+    });
+    gameState.checkFiveDimDeath();
+    if (gameState.triggeredEnding || gameState.isDead) return stoppedResult();
     const chCfg = this.chapters.find(c => c.chapter === ch);
     const slot = this.timeSlots.find(s => s.id === gameState.selectedSchedule.timeSlot) || this.timeSlots[0];
     const duration = this.durations.find(d => d.hours === gameState.selectedSchedule.duration) || this.durations[1];
@@ -31,6 +40,8 @@ export class StageSettlement {
     // 1. Natural Heat Decay: -15%, min 15
     const decay = Math.max(15, Math.floor(gameState.fiveDim.heat * 0.15));
     gameState.fiveDim.heat = Math.max(0, gameState.fiveDim.heat - decay);
+    gameState.checkFiveDimDeath();
+    if (gameState.isDead) return stoppedResult();
 
     // 2. Base fans & wallet growth
     let fansMult = (slot.fans_mult || 1.0) * (duration.fans_mult || 1.0);

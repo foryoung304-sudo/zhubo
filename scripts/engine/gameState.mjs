@@ -330,13 +330,13 @@ export class GameState {
     if (this.fiveDim.stamina <= 0) {
       this.isDead = true;
       this.triggerEnding('D01'); // 状态归零猝死
-    } else if (this.fiveDim.wallet <= 0 && this.currentChapter >= 2) {
+    } else if (this.fiveDim.wallet <= 0) {
       this.isDead = true;
       this.triggerEnding('D02'); // 现金流断裂破产
     } else if (this.fiveDim.rep <= -20) {
       this.isDead = true;
       this.triggerEnding('D03'); // 口碑崩盘万人声讨
-    } else if (this.fiveDim.heat <= 0 && this.currentChapter >= 2) {
+    } else if (this.fiveDim.heat <= 0) {
       this.isDead = true;
       this.triggerEnding('D04'); // 热度归零查无此人
     } else if (this.haterPct >= 100 && (this.attributes['心态'] || 0) < 8) {

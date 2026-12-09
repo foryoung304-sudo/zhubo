@@ -222,6 +222,9 @@ local function resetGameState()
     gameState.settleResult = nil
     gameState.fanTilt = {}
     gameState.adBonusUsed = 0
+    gameState.snapshot = nil
+    gameState.unspentPointsNotice = nil
+    gameState.galleryPage = 1
 
     local basePool = 45
     gameState.attributes = {
@@ -339,6 +342,32 @@ local function applyStateWrite(writeExpr)
     end
 end
 
+-- 普通死亡条件来自冻结稿 §2.1/黑粉通则；卡面专项赔付先落定，不被一般法覆盖。
+local function checkFiveDimDeath()
+    if gameState.triggeredEnding or gameState.isDead then return gameState.isDead end
+    local fd = gameState.fiveDim
+    local eid = nil
+    if fd.stamina <= 0 then eid = "D01"
+    elseif fd.wallet <= 0 then eid = "D02"
+    elseif fd.rep <= -20 then eid = "D03"
+    elseif fd.heat <= 0 then eid = "D04"
+    elseif gameState.haterPct >= 100 and (gameState.attributes["心态"] or 0) < 8 then eid = "D05" end
+    if not eid then return false end
+    gameState.isDead = true
+    gameState.isCleared = false
+    gameState.triggeredEnding = eid
+    gameState.screen = "Screen-06"
+    unlockEnding(eid)
+    return true
+end
+
+-- 快照只存在于本局；复制状态表，避免回滚后仍共享快照引用。
+local function copyTable(value)
+    local result = {}
+    for key, item in pairs(value) do result[key] = type(item) == "table" and copyTable(item) or item end
+    return result
+end
+
 -- 快照与回滚
 local function takeSnapshot()
     local varsCopy = {}
@@ -349,22 +378,49 @@ local function takeSnapshot()
     for k, v in pairs(gameState.fiveDim) do fiveCopy[k] = v end
 
     gameState.snapshot = {
+        chapter = gameState.currentChapter,
+        cardId = gameState.currentCard and gameState.currentCard.card_id,
         cardIndex = gameState.currentCardIndex,
         fiveDim = fiveCopy,
         attributes = attrsCopy,
         variables = varsCopy,
-        haterPct = gameState.haterPct
+        haterPct = gameState.haterPct,
+        fanComposition = copyTable(gameState.fanComposition),
+        fanTilt = copyTable(gameState.fanTilt)
     }
 end
 
-local function rollbackSnapshot()
-    if not gameState.snapshot then return false end
+local function canRollbackSnapshot()
     local s = gameState.snapshot
-    for k, v in pairs(s.fiveDim) do gameState.fiveDim[k] = v end
-    for k, v in pairs(s.attributes) do gameState.attributes[k] = v end
-    for k, v in pairs(s.variables) do gameState.variables[k] = v end
+    if type(s) ~= "table" or s.chapter ~= gameState.currentChapter then return false end
+    if type(s.cardIndex) ~= "number" or s.cardIndex % 1 ~= 0 or s.cardIndex < 1 then return false end
+    local card = gameState.chapterQueue[s.cardIndex]
+    if not card or card.card_id ~= s.cardId then return false end
+    for _, key in ipairs({"fiveDim", "attributes", "variables", "fanComposition", "fanTilt"}) do
+        if type(s[key]) ~= "table" then return false end
+    end
+    for _, key in ipairs({"fans", "heat", "wallet", "rep", "stamina"}) do
+        if type(s.fiveDim[key]) ~= "number" then return false end
+    end
+    return type(s.haterPct) == "number"
+end
+
+local function rollbackSnapshot(expectedSnapshot)
+    if expectedSnapshot and expectedSnapshot ~= gameState.snapshot then return false end
+    if not canRollbackSnapshot() then return false end
+    local s = gameState.snapshot
+    gameState.fiveDim = copyTable(s.fiveDim)
+    gameState.attributes = copyTable(s.attributes)
+    gameState.variables = copyTable(s.variables)
+    gameState.fanComposition = copyTable(s.fanComposition)
+    gameState.fanTilt = copyTable(s.fanTilt)
     gameState.haterPct = s.haterPct
+    gameState.currentCardIndex = s.cardIndex
+    gameState.currentCard = gameState.chapterQueue[s.cardIndex]
+    gameState.snapshot = nil
     gameState.isDead = false
+    gameState.isCleared = false
+    gameState.settleResult = nil
     gameState.triggeredEnding = nil
     gameState.screen = "Screen-03"
     return true
@@ -734,7 +790,7 @@ local function selectCardOption(optKey)
         gameState.fiveDim.wallet = gameState.fiveDim.wallet + delta
     end
 
-    if appliedDeltas.rep then gameState.fiveDim.rep = math.max(0, math.min(100, gameState.fiveDim.rep + appliedDeltas.rep)) end
+    if appliedDeltas.rep then gameState.fiveDim.rep = math.max(-100, math.min(100, gameState.fiveDim.rep + appliedDeltas.rep)) end
     if appliedDeltas.rep_target then gameState.fiveDim.rep = appliedDeltas.rep_target end
 
     if appliedDeltas.stamina then gameState.fiveDim.stamina = math.max(0, math.min(100, gameState.fiveDim.stamina + appliedDeltas.stamina)) end
@@ -808,21 +864,7 @@ local function selectCardOption(optKey)
     end
 
     -- 数值暴毙判定（一般法兜底；CP3 缺口④：已落支则跳过，绝不覆写，Node gameState.mjs:327-328）
-    if not gameState.isDead and not gameState.triggeredEnding then
-        if gameState.fiveDim.stamina <= 0 then
-            gameState.isDead = true
-            gameState.triggeredEnding = "D01"
-            unlockEnding("D01")
-            gameState.screen = "Screen-06"
-            return
-        elseif gameState.fiveDim.rep <= 0 then
-            gameState.isDead = true
-            gameState.triggeredEnding = "D03"
-            unlockEnding("D03")
-            gameState.screen = "Screen-06"
-            return
-        end
-    end
+    if checkFiveDimDeath() then return end
 
     -- CP3 缺口④：落支即停——本局已有结局则不再推进卡（Node 结局即终局，循环退出对齐）
     if gameState.triggeredEnding then return end
@@ -861,6 +903,8 @@ end
 -- 7. 阶段章末结算 (Stage Settlement)
 -- ============================================================================
 local function settleCurrentChapter(useAdDouble)
+    -- 下播行动直接进入此口：先判死，不能靠章末收入复活；已落定结局不重算。
+    if gameState.triggeredEnding or checkFiveDimDeath() then return end
     local ch = gameState.currentChapter
     local chCfg = nil
     for _, c in ipairs(configData.chapters or {}) do
@@ -871,6 +915,7 @@ local function settleCurrentChapter(useAdDouble)
     -- 1. 热度衰减
     local decay = math.max(15, math.floor(gameState.fiveDim.heat * 0.15))
     gameState.fiveDim.heat = math.max(0, gameState.fiveDim.heat - decay)
+    if checkFiveDimDeath() then return end
 
     -- 2. 基础增量与广告翻倍 (受 Cap 夹逼)
     local fansMult = 1.0
@@ -1109,6 +1154,7 @@ local function renderScreen01()
         -- Minus button
         drawButton("attr_minus_" .. attr, 220, y, 40, 32, "-", nvgRGBA(51, 65, 85, 255), nvgRGBA(255, 255, 255, 255), function()
             if val > 1 and gameState.remainingBasePoints < 45 then
+                gameState.unspentPointsNotice = nil
                 gameState.attributes[attr] = val - 1
                 gameState.remainingBasePoints = gameState.remainingBasePoints + 1
             end
@@ -1117,6 +1163,7 @@ local function renderScreen01()
         -- Plus button
         drawButton("attr_plus_" .. attr, 280, y, 40, 32, "+", nvgRGBA(51, 65, 85, 255), nvgRGBA(255, 255, 255, 255), function()
             if val < 10 and gameState.remainingBasePoints > 0 then
+                gameState.unspentPointsNotice = nil
                 gameState.attributes[attr] = val + 1
                 gameState.remainingBasePoints = gameState.remainingBasePoints - 1
             end
@@ -1125,19 +1172,30 @@ local function renderScreen01()
         -- Single attribute Ad bonus
         drawButton("attr_ad_" .. attr, 340, y, 160, 32, "看广告+3(上限8)", nvgRGBA(147, 51, 234, 200), nvgRGBA(255, 255, 255, 255), function()
             if gameState.adBonusUsed < 4 and val + 3 <= 8 then
+                gameState.unspentPointsNotice = nil
                 gameState.attributes[attr] = val + 3
                 gameState.adBonusUsed = gameState.adBonusUsed + 1
             end
         end)
     end
 
+    if gameState.unspentPointsNotice then
+        drawText(30, 575, "还有 " .. tostring(gameState.remainingBasePoints) .. " 点未分配；再次确认将按当前属性开播。", 16, 250, 204, 21, 255)
+    end
+
     -- Bottom navigation buttons
     drawButton("btn_random_pts", 40, 600, 200, 48, "一键均衡分配", nvgRGBA(71, 85, 105, 255), nvgRGBA(255, 255, 255, 255), function()
         for _, a in ipairs(attrNames) do gameState.attributes[a] = 5 end
         gameState.remainingBasePoints = 0
+        gameState.unspentPointsNotice = nil
     end)
 
     drawButton("btn_start_schedule", 260, 600, 240, 48, "确认加点 · 进入排班", nvgRGBA(236, 72, 153, 255), nvgRGBA(255, 255, 255, 255), function()
+        if gameState.remainingBasePoints > 0 and gameState.unspentPointsNotice ~= gameState.remainingBasePoints then
+            gameState.unspentPointsNotice = gameState.remainingBasePoints
+            return
+        end
+        gameState.unspentPointsNotice = nil
         gameState.screen = "Screen-02"
     end)
 
@@ -1389,7 +1447,7 @@ local function renderScreen04()
             gameState.variables["Count_复盘留档"] = (tonumber(gameState.variables["Count_复盘留档"]) or 0) + 1
             settleCurrentChapter(false)
         end },
-        { id = "act_7", name = "7. 约会维系感情", desc = "状态 +10，情商 +1", fn = function()
+        { id = "act_7", name = "7. 约会维系感情", desc = "状态 +10", fn = function()
             gameState.fiveDim.stamina = math.min(100, gameState.fiveDim.stamina + 10)
             settleCurrentChapter(false)
         end },
@@ -1525,7 +1583,7 @@ local function renderScreen05()
             end)
         else
             -- 第六章通关
-            drawButton("btn_final_clear", 40, 430, 460, 52, "完成第六章 · 前往顶流终局加冕！", nvgRGBA(16, 185, 129, 255), nvgRGBA(255, 255, 255, 255), function()
+            drawButton("btn_final_clear", 40, 430, 460, 52, "完成第六章 · 查看本次结局", nvgRGBA(16, 185, 129, 255), nvgRGBA(255, 255, 255, 255), function()
                 gameState.isCleared = true
                 gameState.screen = "Screen-07"
             end)
@@ -1569,10 +1627,12 @@ local function renderScreen06()
     drawText(30, 195, "判词: " .. desc, 16, 203, 213, 225, 255)
 
     -- 广告复活按钮 (单局仅限 1 次回滚快照)
-    if gameState.adUsage.reviveOrRepick < 1 and gameState.snapshot then
+    if gameState.isDead and gameState.adUsage.reviveOrRepick < 1 and canRollbackSnapshot() then
+        local snapshot = gameState.snapshot
         drawButton("btn_revive_ad", 40, 270, 460, 48, "看广告复活回滚 (仅限1次 · 零残留重新做人)", nvgRGBA(16, 185, 129, 255), nvgRGBA(255, 255, 255, 255), function()
-            gameState.adUsage.reviveOrRepick = gameState.adUsage.reviveOrRepick + 1
-            rollbackSnapshot()
+            if gameState.isDead and gameState.adUsage.reviveOrRepick < 1 and rollbackSnapshot(snapshot) then
+                gameState.adUsage.reviveOrRepick = gameState.adUsage.reviveOrRepick + 1
+            end
         end)
     end
 
@@ -1585,19 +1645,20 @@ local function renderScreen06()
     end)
 end
 
--- Screen-07: 终局加冕结算页
+-- Screen-07: 主线收场与隐藏结局共用；结局类型来自编号，不推断玩家已经通关。
 local function renderScreen07()
-    drawHeaderHUD("【顶流加冕】· 六章通关大圆满")
-
     local eid = gameState.triggeredEnding or "M01"
-    drawText(30, 120, "历经六章商海浮沉，成功通关并登顶！", 24, 250, 204, 21, 255)
+    local kind = eid:sub(1, 1)
+    local category = kind == "H" and "隐藏结局" or (kind == "D" and "暴毙结局" or "生涯结局")
+    drawHeaderHUD("【" .. category .. "】")
+    drawText(30, 120, "在第 " .. tostring(gameState.currentChapter) .. " 章，写下了这段生涯的结局。", 22, 250, 204, 21, 255)
 
     local endInfo = nil
     for _, e in ipairs(endingsData.endings or {}) do
         if e.ending_id == eid then endInfo = e break end
     end
-    local title = endInfo and (endInfo.name or endInfo.original_name or endInfo.title) or "顶流之夜"
-    drawText(30, 165, "达成主线终局: " .. eid .. " · " .. title, 20, 255, 255, 255, 255)
+    local title = endInfo and (endInfo.name or endInfo.original_name or endInfo.title) or "生涯收场"
+    drawText(30, 165, "达成" .. category .. ": " .. eid .. " · " .. title, 20, 255, 255, 255, 255)
 
     local statSummary = string.format("最终粉丝: %d | 总入账: ￥%d | 终盘口碑: %d",
         gameState.fiveDim.fans,
@@ -1631,7 +1692,7 @@ local function renderScreen08()
     nvgFillColor(nvgContext, nvgRGBA(24, 30, 50, 255))
     nvgFill(nvgContext)
 
-    drawText(cardX + 25, cardY + 25, "星播年度风云人物证书", 24, 250, 204, 21, 255)
+    drawText(cardX + 25, cardY + 25, "星播生涯结局卡", 24, 250, 204, 21, 255)
     drawText(cardX + 25, cardY + 65, "主角: " .. gameState.playerName .. "  |  结局编号: " .. eid, 18, 203, 213, 225, 255)
     drawText(cardX + 25, cardY + 105, "《" .. (endInfo and (endInfo.name or endInfo.original_name or endInfo.title) or "传奇主播") .. "》", 22, 255, 255, 255, 255)
 
@@ -1682,11 +1743,12 @@ local function renderScreen09()
         local bg = isSel and nvgRGBA(236, 72, 153, 255) or nvgRGBA(30, 41, 59, 255)
         drawButton("tab_" .. t.id, tx, 135, 110, 32, t.name, bg, nvgRGBA(255, 255, 255, 255), function()
             gameState.galleryTab = t.id
+            gameState.galleryPage = 1
         end)
         tx = tx + 120
     end
 
-    -- 结局网格展示 (显示前 15 个，简单整洁)
+    -- 每页 14 格，沿用原网格；所有分类共用分页，不截断后面的结局。
     local allE = endingsData.endings or {}
     local filtered = {}
     for _, e in ipairs(allE) do
@@ -1704,7 +1766,12 @@ local function renderScreen09()
 
     local gx = 30
     local gy = 185
-    for i = 1, math.min(14, #filtered) do
+    local pageSize = 14
+    local pageCount = math.max(1, math.ceil(#filtered / pageSize))
+    local page = math.max(1, math.min(pageCount, math.floor(tonumber(gameState.galleryPage) or 1)))
+    gameState.galleryPage = page
+    local first = (page - 1) * pageSize + 1
+    for i = first, math.min(first + pageSize - 1, #filtered) do
         local item = filtered[i]
         local isUnlocked = false
         for _, u in ipairs(localSave.unlocked_endings or {}) do
@@ -1724,12 +1791,24 @@ local function renderScreen09()
             drawText(gx + 10, gy + 28, "未达成 (探索解锁)", 14, 100, 116, 139, 255)
         end
 
-        if i % 2 == 1 then
+        if (i - first) % 2 == 0 then
             gx = gx + 250
         else
             gx = 30
             gy = gy + 62
         end
+    end
+
+    drawText(222, 631, tostring(page) .. " / " .. tostring(pageCount) .. " 页", 18, 203, 213, 225, 255)
+    if page > 1 then
+        drawButton("gallery_prev", 30, 620, 110, 36, "上一页", nvgRGBA(30, 41, 59, 255), nvgRGBA(255, 255, 255, 255), function()
+            gameState.galleryPage = page - 1
+        end)
+    end
+    if page < pageCount then
+        drawButton("gallery_next", 400, 620, 110, 36, "下一页", nvgRGBA(30, 41, 59, 255), nvgRGBA(255, 255, 255, 255), function()
+            gameState.galleryPage = page + 1
+        end)
     end
 
     -- 底部重摆摊位按钮

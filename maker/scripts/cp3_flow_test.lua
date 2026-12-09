@@ -176,15 +176,15 @@ local function __runTests()
 
     -- ===== Scene 7b: 卡自身写入后暴毙 D03 → 复活回滚卡写入（既有键） =====
     engine.resetGameState()
-    GS.variables["Flag_安保习惯"] = 0 -- 既有键夹具：卡写1→死→复活应回0（新增键不删属阶段4镜像④，不在本测）
-    GS.fiveDim.rep = 40 -- 夹具：C6-M02 B 否则支 rep-50 → 0 → D03
+    GS.variables["Flag_安保习惯"] = 0 -- 既有键夹具：卡写1→死→复活应回0；新增键另由审计回归覆盖
+    GS.fiveDim.rep = 30 -- 冻结阈值夹具：C6-M02 B 否则支 rep-50 → -20 → D03
     __fixtureLive("C6-M02")
     startEvent(1)
     __replyOpt("C6-M02", "B")
     __assert("s7b_card_write_then_death", GS.triggeredEnding == "D03" and GS.isDead == true and GS.screen == "Screen-06" and tonumber(GS.variables["Flag_安保习惯"]) == 1, { ending = GS.triggeredEnding, dead = GS.isDead, screen = GS.screen, flag = GS.variables["Flag_安保习惯"], rep = GS.fiveDim.rep })
     __click("btn_revive_ad")
     __assert("s7b_revive_zero_residue", GS.triggeredEnding == nil and GS.isDead == false and GS.screen == "Screen-03" and GS.adUsage.reviveOrRepick == 1, { ending = GS.triggeredEnding, dead = GS.isDead, screen = GS.screen, revive = GS.adUsage.reviveOrRepick })
-    __assert("s7b_card_write_rolled_back", tonumber(GS.variables["Flag_安保习惯"]) == 0 and GS.fiveDim.rep == 40, { flag = GS.variables["Flag_安保习惯"], rep = GS.fiveDim.rep })
+    __assert("s7b_card_write_rolled_back", tonumber(GS.variables["Flag_安保习惯"]) == 0 and GS.fiveDim.rep == 30, { flag = GS.variables["Flag_安保习惯"], rep = GS.fiveDim.rep })
 
     -- ===== Scene 8: 即时彩蛋 H01 → 加冕屏 =====
     engine.resetGameState()
@@ -209,7 +209,7 @@ local function __runTests()
         pass = (fail == 0),
         total = #__A, passed = pass, failed = fail,
         assertions = __A,
-        fixtures_note = "闸门分支用测试夹具 forcing 粉丝/标记状态（999999/0/Flag_卖惨人设/Count_黑粉不对线），非玩法数值改动；时机条游标置甜区中点为夹具。S7b：Flag_安保习惯 预置0、rep=40 为既有键回滚夹具（C6-M02 B 否则支 rep-50→D03）；复活新增键不删属阶段4镜像④ rollback 全量语义，不在本测。",
+        fixtures_note = "闸门分支用测试夹具 forcing 粉丝/标记状态（999999/0/Flag_卖惨人设/Count_黑粉不对线），非玩法数值改动；时机条游标置甜区中点为夹具。S7b：Flag_安保习惯 预置0、rep=30 为既有键回滚夹具（C6-M02 B 否则支 rep-50→-20→D03）；新增键与快照边界另见 audit_regression.lua。",
         semantic_note = "C4-M02 内嵌翻样辨真 CP4 去重（Orange 5d672f2）：命中只决定落 B，计数/减伤旗标由选项 B 唯一写，内嵌不再直写，旧叠加=2 缺陷已除；命名三例见 cp4_dedupe_test.lua。",
         exported_at = os.date("%Y-%m-%dT%H:%M:%S"),
     }
