@@ -1,0 +1,198 @@
+{
+  "commit": "872dc5056a1bc25f7c4ea38b0c52fbb7157f7318",
+  "method": "Native UrhoX rendering, boundary fixture initial states, real production buttons clicked with Windows mouse input, own-window captures inspected. No drawing stubs or direct gameplay callback calls.",
+  "sourceSha256": "c404b2f9ad75aa89e83976a85d9cc366d569c8961fee9fb15eb85572aaea7c58",
+  "allPassed": true,
+  "checks": [
+    {
+      "name": "wallet_zero",
+      "observed": {
+        "fiveDim": {
+          "wallet": 0,
+          "stamina": 80,
+          "rep": 68,
+          "heat": 100,
+          "fans": 0
+        },
+        "screen": "Screen-06",
+        "pointer": {
+          "y": 635,
+          "x": 1358
+        },
+        "haters": 0,
+        "frame": 5475,
+        "cardIndex": 1,
+        "case": "wallet_zero",
+        "buttons": [
+          {
+            "h": 48,
+            "y": 340,
+            "x": 40,
+            "w": 460,
+            "id": "btn_view_share_card"
+          },
+          {
+            "h": 48,
+            "y": 410,
+            "x": 40,
+            "w": 460,
+            "id": "btn_restart_game"
+          }
+        ],
+        "ending": "D02",
+        "dead": true,
+        "clientSize": [
+          1450,
+          767
+        ]
+      },
+      "passed": true
+    },
+    {
+      "name": "haters_full",
+      "observed": {
+        "fiveDim": {
+          "wallet": 2000,
+          "stamina": 80,
+          "rep": 60,
+          "heat": 125,
+          "fans": 0
+        },
+        "screen": "Screen-06",
+        "pointer": {
+          "y": 394,
+          "x": 725
+        },
+        "haters": 100,
+        "frame": 2685,
+        "cardIndex": 1,
+        "case": "haters_full",
+        "buttons": [
+          {
+            "h": 48,
+            "y": 270,
+            "x": 40,
+            "w": 460,
+            "id": "btn_revive_ad"
+          },
+          {
+            "h": 48,
+            "y": 340,
+            "x": 40,
+            "w": 460,
+            "id": "btn_view_share_card"
+          },
+          {
+            "h": 48,
+            "y": 410,
+            "x": 40,
+            "w": 460,
+            "id": "btn_restart_game"
+          }
+        ],
+        "ending": "D05",
+        "dead": true,
+        "clientSize": [
+          1450,
+          767
+        ]
+      },
+      "passed": true
+    },
+    {
+      "name": "reputation_zero",
+      "observed": {
+        "fiveDim": {
+          "wallet": 2570,
+          "stamina": 80,
+          "rep": 0,
+          "heat": 100,
+          "fans": 0
+        },
+        "screen": "Screen-03",
+        "pointer": {
+          "y": 394,
+          "x": 725
+        },
+        "haters": 0,
+        "cardIndex": 2,
+        "case": "reputation_zero",
+        "frame": 3405,
+        "buttons": [
+          {
+            "h": 36,
+            "y": 384,
+            "x": 50,
+            "w": 1350,
+            "id": "btn_tap_timing"
+          },
+          {
+            "h": 32,
+            "y": 503,
+            "x": 65,
+            "w": 1320,
+            "id": "opt_btn_A"
+          },
+          {
+            "h": 32,
+            "y": 628,
+            "x": 65,
+            "w": 1320,
+            "id": "opt_btn_B"
+          }
+        ],
+        "dead": false,
+        "clientSize": [
+          1450,
+          767
+        ]
+      },
+      "passed": true
+    },
+    {
+      "name": "private_work_zero",
+      "observed": {
+        "fiveDim": {
+          "wallet": 7000,
+          "stamina": 0,
+          "rep": 60,
+          "heat": 100,
+          "fans": 0
+        },
+        "screen": "Screen-06",
+        "pointer": {
+          "y": 371,
+          "x": 1358
+        },
+        "haters": 0,
+        "frame": 15195,
+        "cardIndex": 1,
+        "case": "private_work_zero",
+        "buttons": [
+          {
+            "h": 48,
+            "y": 340,
+            "x": 40,
+            "w": 460,
+            "id": "btn_view_share_card"
+          },
+          {
+            "h": 48,
+            "y": 410,
+            "x": 40,
+            "w": 460,
+            "id": "btn_restart_game"
+          }
+        ],
+        "ending": "D01",
+        "dead": true,
+        "clientSize": [
+          1450,
+          767
+        ]
+      },
+      "passed": true
+    }
+  ],
+  "privateWorkCheckPoint": "btn_act_4 -> settleCurrentChapter(false) entrance -> checkFiveDimDeath() -> D01/Screen-06 -> return before heat decay or chapter rewards"
+}
