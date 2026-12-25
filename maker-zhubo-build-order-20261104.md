@@ -2370,3 +2370,12 @@ Runtime 口径：**lua_errors 0；resource_errors 1（MiSans 缺失，阶段 4 �
 - **新增验收项「主流尺寸缩放验收」**：抖音式竖屏舞台在手机主流宽度下等比缩放、居中、不变形；平板/电脑打开时为居中竖屏舞台、两边留边；竖屏锁定，不做横屏布局。
 - **性质：只验收、不重构。** 验不过先回报主对话裁定，不许自行扩围。
 - 美术颗粒度对齐状态不变，仍等店主回签。
+
+
+## 阶段 4 第一批「手感批」接线与音频执行回报（Antigravity，2026-12-25，基线 ba81595）
+
+- **提交与交付件**：代码与素材主提交 `aaa1ef4`，完整交付报告见 [feel-batch-20261225.md](feel-batch-20261225.md)，音频台账见 [maker/assets/audio/AUDIO_LICENSES.json](maker/assets/audio/AUDIO_LICENSES.json)，回归与缩放收据见 [rebuild/feel-batch/](rebuild/feel-batch/)。
+- **20 张图全量接线（0 缺图、0 自生图）**：zip 20 张 `1120×2240` RGB `.webp` 经实测 UrhoXRuntime `nvgCreateImage` 不支持 `.webp`（返回 `-1`），原分辨率转 JPG（`q=94, 4:4:4`）入 `maker/assets/images/`；主播 6 表情差分随事件/轻操作/五维切换，3 房间背景随 `timeSlot` 切换，2 关键事件图接 `C1-M01` 与 `Screen-05`，9 NPC 头像接观众排/聊天盒/NPC 对话气泡卡。注：6 张主播立绘为不透明 RGB（烘焙夜晚背景），直播间以时段光影色调衔接、未强行抠图。
+- **音频包（1 循环 BGM + 6 音效 + 静音独立存键，全 CC0 1.0）**：`bgm_live_lofi.ogg`（OpenGameArt omfgdude/qubodup，直播 0.36 / 结算 0.18 低音量复用）+ 6 音效（Kenney 2 件 + wobbleboxx 4 件），静音开关置于直播与非直播顶栏右上角、独立存 `zhubo_audio_prefs.json`。
+- **回归与缩放验收**：`node scripts/run_audit_regression.mjs --full` 全量 **591/591 PASS**（既有 546 + 新增 `feel_batch_test.lua` 45），6 组 Lua runtime validator 全 PASS（`0/0/0`）；冻结四件 SHA-256 全不变（`74c290cf / 70bd2794 / 8a7d9960 / 2bbfe32d`）；10 视口缩放断言 + 3 实窗截帧（手机/平板/桌面）全通过，竖屏锁定居中留边无拉伸。
+- **禁区守住**：未建 Maker 云端工程、未发布、未改玩法数值、未动 `maker-demo`。**⊘ 待店主双击 `maker/play_zhubo.bat` 真窗完整试玩第一章签收**。
