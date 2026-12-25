@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-25",
+  "tracks": [
+    {
+      "file": "assets/audio/bgm_live_lofi.ogg",
+      "role": "BGM 循环（直播间主曲 + 结算屏低音量复用）",
+      "source_name": "Chill lofi inspired [loop edit] (chilllofir-loop.ogg)",
+      "author": "omfgdude / qubodup (loop edit)",
+      "source_site": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/chill-lofi-inspired-loop-edit",
+      "license": "CC0 1.0 Universal (Public Domain / 可商用免署名)",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "duration_sec": 97.3,
+      "bytes": 1583023,
+      "sha256": "82158e799d3b5ba9d6a4ff8d4e2aa706958361dc9798b80eac7274f5a7865899"
+    },
+    {
+      "file": "assets/audio/sfx_click.ogg",
+      "role": "SFX 点击（按钮 / 快捷 chips）",
+      "source_name": "51 UI sound effects — click1.wav",
+      "author": "Kenney (Kenney Vleugels)",
+      "source_site": "OpenGameArt.org / kenney.nl",
+      "source_url": "https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks",
+      "license": "CC0 1.0 Universal (Public Domain / 可商用免署名)",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "duration_sec": 0.094,
+      "bytes": 5208,
+      "sha256": "ab96b946942905da6bbe6c83f141d5996d6778241385e7067cd4ce29a8981d61"
+    },
+    {
+      "file": "assets/audio/sfx_send.ogg",
+      "role": "SFX 发送消息（玩家发送弹幕回复）",
+      "source_name": "51 UI sound effects — switch12.wav",
+      "author": "Kenney (Kenney Vleugels)",
+      "source_site": "OpenGameArt.org / kenney.nl",
+      "source_url": "https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks",
+      "license": "CC0 1.0 Universal (Public Domain / 可商用免署名)",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "duration_sec": 0.054,
+      "bytes": 4765,
+      "sha256": "4df75ab366653ed8e06308c436a11c8cdbed49b0f3e6315454ddd70130aa8149"
+    },
+    {
+      "file": "assets/audio/sfx_gift_small.ogg",
+      "role": "SFX 小礼物（聊天盒礼物提示音）",
+      "source_name": "Level up, power up, Coin get (13 Sounds) — Coin01.aif",
+      "author": "wobbleboxx",
+      "source_site": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/level-up-power-up-coin-get-13-sounds",
+      "license": "CC0 1.0 Universal (Public Domain / 可商用免署名)",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "duration_sec": 0.626,
+      "bytes": 17515,
+      "sha256": "323619dcb6c97c1d61fbb03786c734a92d6bec3a822515b6b9a6ba62c13e7f1d"
+    },
+    {
+      "file": "assets/audio/sfx_gift_big.ogg",
+      "role": "SFX 大礼物横幅（火箭/星堡/星际巡航）",
+      "source_name": "Level up, power up, Coin get (13 Sounds) — Rise04.aif",
+      "author": "wobbleboxx",
+      "source_site": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/level-up-power-up-coin-get-13-sounds",
+      "license": "CC0 1.0 Universal (Public Domain / 可商用免署名)",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "duration_sec": 1.392,
+      "bytes": 25095,
+      "sha256": "f07e118efc67d3320d47c9a28078d756352cd102a6bf06240f2dff60116a4d8a"
+    },
+    {
+      "file": "assets/audio/sfx_timing_sweet.ogg",
+      "role": "SFX 时机条甜区/良区命中",
+      "source_name": "Level up, power up, Coin get (13 Sounds) — Rise01.aif",
+      "author": "wobbleboxx",
+      "source_site": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/level-up-power-up-coin-get-13-sounds",
+      "license": "CC0 1.0 Universal (Public Domain / 可商用免署名)",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "duration_sec": 0.51,
+      "bytes": 12582,
+      "sha256": "57bba8f1e964b32d0c36aa9033bdae6c379d221d3a3ab8d831d62739ed9fff59"
+    },
+    {
+      "file": "assets/audio/sfx_settle.ogg",
+      "role": "SFX 章节结算（进入 Screen-05）",
+      "source_name": "Level up, power up, Coin get (13 Sounds) — Upper01.aif",
+      "author": "wobbleboxx",
+      "source_site": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/level-up-power-up-coin-get-13-sounds",
+      "license": "CC0 1.0 Universal (Public Domain / 可商用免署名)",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "duration_sec": 2.117,
+      "bytes": 35626,
+      "sha256": "dac1e2fb13ab7c40bf56133b452e1153e9189df1ad3e6f9e9bbd88f938e1ea5f"
+    }
+  ]
+}

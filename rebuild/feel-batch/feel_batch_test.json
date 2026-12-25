@@ -1,0 +1,492 @@
+{
+  "passed": 45,
+  "test": "feel-batch 20-image + 7-audio + mainstream-size scaling acceptance",
+  "failed": 0,
+  "scaling_matrix": [
+    {
+      "viewport": "phone_360x640",
+      "sideMarginPx": 0,
+      "topMarginPx": 0,
+      "stagePx": "360.0x640.0",
+      "scale": 0.6666,
+      "portraitLocked": true,
+      "pass": true,
+      "dpr": 2,
+      "logical": "360x640"
+    },
+    {
+      "viewport": "phone_375x667",
+      "sideMarginPx": 0,
+      "topMarginPx": 0.1,
+      "stagePx": "375.0x666.6",
+      "scale": 0.6944,
+      "portraitLocked": true,
+      "pass": true,
+      "dpr": 2,
+      "logical": "375x667"
+    },
+    {
+      "viewport": "phone_375x812",
+      "sideMarginPx": 0,
+      "topMarginPx": 72.6,
+      "stagePx": "375.0x666.6",
+      "scale": 0.6944,
+      "portraitLocked": true,
+      "pass": true,
+      "dpr": 3,
+      "logical": "375x812"
+    },
+    {
+      "viewport": "phone_390x844",
+      "sideMarginPx": 0,
+      "topMarginPx": 75.3,
+      "stagePx": "390.0x693.3",
+      "scale": 0.7222,
+      "portraitLocked": true,
+      "pass": true,
+      "dpr": 3,
+      "logical": "390x844"
+    },
+    {
+      "viewport": "phone_412x915",
+      "sideMarginPx": 0,
+      "topMarginPx": 91.2,
+      "stagePx": "412.0x732.4",
+      "scale": 0.7629,
+      "portraitLocked": true,
+      "pass": true,
+      "dpr": 2.625,
+      "logical": "412x915"
+    },
+    {
+      "viewport": "phone_430x932",
+      "sideMarginPx": 0,
+      "topMarginPx": 83.7,
+      "stagePx": "430.0x764.4",
+      "scale": 0.7962,
+      "portraitLocked": true,
+      "pass": true,
+      "dpr": 3,
+      "logical": "430x932"
+    },
+    {
+      "viewport": "tablet_768x1024",
+      "sideMarginPx": 96,
+      "topMarginPx": 0,
+      "stagePx": "576.0x1024.0",
+      "scale": 1.0666,
+      "portraitLocked": true,
+      "pass": true,
+      "dpr": 2,
+      "logical": "768x1024"
+    },
+    {
+      "viewport": "desktop_1280x720",
+      "sideMarginPx": 437.5,
+      "topMarginPx": 0,
+      "stagePx": "405.0x720.0",
+      "scale": 0.75,
+      "portraitLocked": true,
+      "pass": true,
+      "dpr": 1,
+      "logical": "1280x720"
+    },
+    {
+      "viewport": "desktop_1450x767",
+      "sideMarginPx": 509.2,
+      "topMarginPx": 0,
+      "stagePx": "431.4x767.0",
+      "scale": 0.7989,
+      "portraitLocked": true,
+      "pass": true,
+      "dpr": 1,
+      "logical": "1450x767"
+    },
+    {
+      "viewport": "desktop_1920x1080",
+      "sideMarginPx": 656.2,
+      "topMarginPx": 0,
+      "stagePx": "607.5x1080.0",
+      "scale": 1.125,
+      "portraitLocked": true,
+      "pass": true,
+      "dpr": 1,
+      "logical": "1920x1080"
+    }
+  ],
+  "assertions": [
+    {
+      "detail": {
+        "loaded": 20,
+        "missing": {}
+      },
+      "pass": true,
+      "name": "img/all_20_loaded"
+    },
+    {
+      "detail": {},
+      "pass": true,
+      "name": "img/all_20_size_1120x2240"
+    },
+    {
+      "pass": true,
+      "name": "expr/normal_default"
+    },
+    {
+      "pass": true,
+      "name": "expr/happy_high_heat"
+    },
+    {
+      "pass": true,
+      "name": "expr/tired_low_stamina"
+    },
+    {
+      "pass": true,
+      "name": "expr/panic_high_hater"
+    },
+    {
+      "pass": true,
+      "name": "expr/aggrieved_low_rep"
+    },
+    {
+      "pass": true,
+      "name": "expr/focused_typing"
+    },
+    {
+      "detail": "room_day",
+      "pass": true,
+      "name": "room/day_slot_morning"
+    },
+    {
+      "detail": "room_day",
+      "pass": true,
+      "name": "room/day_slot_noon"
+    },
+    {
+      "detail": "room_day",
+      "pass": true,
+      "name": "room/day_slot_afternoon"
+    },
+    {
+      "detail": "room_night",
+      "pass": true,
+      "name": "room/night_prime"
+    },
+    {
+      "detail": "room_late_night",
+      "pass": true,
+      "name": "room/late_night"
+    },
+    {
+      "pass": true,
+      "name": "event/c1m01_genre_choice"
+    },
+    {
+      "pass": true,
+      "name": "event/screen05_chapter_end"
+    },
+    {
+      "detail": {
+        "got": "npc_top_supporter",
+        "card": "C1-M04"
+      },
+      "pass": true,
+      "name": "npc/map_npc_top_supporter"
+    },
+    {
+      "detail": {
+        "got": "npc_guild_ops",
+        "card": "C1-M09"
+      },
+      "pass": true,
+      "name": "npc/map_npc_guild_ops"
+    },
+    {
+      "detail": {
+        "got": "npc_pk_rival",
+        "card": "C1-S08"
+      },
+      "pass": true,
+      "name": "npc/map_npc_pk_rival"
+    },
+    {
+      "detail": {
+        "got": "npc_streamer_friend",
+        "card": "C1-M02"
+      },
+      "pass": true,
+      "name": "npc/map_npc_streamer_friend"
+    },
+    {
+      "detail": {
+        "got": "npc_business_contact",
+        "card": "C1-S10"
+      },
+      "pass": true,
+      "name": "npc/map_npc_business_contact"
+    },
+    {
+      "detail": {
+        "got": "npc_hater_leader",
+        "card": "C1-M07"
+      },
+      "pass": true,
+      "name": "npc/map_npc_hater_leader"
+    },
+    {
+      "detail": {
+        "got": "npc_romance_peer",
+        "card": "C1-M03"
+      },
+      "pass": true,
+      "name": "npc/map_npc_romance_peer"
+    },
+    {
+      "detail": {
+        "got": "npc_romance_old_friend",
+        "card": "C1-M10"
+      },
+      "pass": true,
+      "name": "npc/map_npc_romance_old_friend"
+    },
+    {
+      "detail": {
+        "got": "npc_romance_bad_type",
+        "card": "C1-S15"
+      },
+      "pass": true,
+      "name": "npc/map_npc_romance_bad_type"
+    },
+    {
+      "detail": {
+        "bgmStarted": true,
+        "initialized": true,
+        "playedCounts": {
+          "timing_sweet": 1,
+          "gift_small": 1,
+          "gift_big": 1,
+          "click": 1,
+          "settle": 1,
+          "send": 1
+        },
+        "bgmTargetGain": 0.26,
+        "loaded": {
+          "timing_sweet": true,
+          "gift_small": true,
+          "settle": true,
+          "send": true,
+          "click": true,
+          "gift_big": true,
+          "bgm": true
+        },
+        "muted": false,
+        "loadedCount": 7
+      },
+      "pass": true,
+      "name": "audio/all_7_loaded"
+    },
+    {
+      "detail": {
+        "live": 0.36,
+        "settle": 0.18
+      },
+      "pass": true,
+      "name": "audio/settle_lower_bgm_gain"
+    },
+    {
+      "pass": true,
+      "name": "audio/mute_on"
+    },
+    {
+      "pass": true,
+      "name": "audio/mute_independent_key_saved"
+    },
+    {
+      "pass": true,
+      "name": "audio/mute_off"
+    },
+    {
+      "detail": "click",
+      "pass": true,
+      "name": "audio/play_click"
+    },
+    {
+      "detail": "send",
+      "pass": true,
+      "name": "audio/play_send"
+    },
+    {
+      "detail": "gift_small",
+      "pass": true,
+      "name": "audio/play_gift_small"
+    },
+    {
+      "detail": "gift_big",
+      "pass": true,
+      "name": "audio/play_gift_big"
+    },
+    {
+      "detail": "timing_sweet",
+      "pass": true,
+      "name": "audio/play_timing_sweet"
+    },
+    {
+      "detail": "settle",
+      "pass": true,
+      "name": "audio/play_settle"
+    },
+    {
+      "detail": {
+        "viewport": "phone_360x640",
+        "sideMarginPx": 0,
+        "topMarginPx": 0,
+        "stagePx": "360.0x640.0",
+        "scale": 0.6666,
+        "portraitLocked": true,
+        "pass": true,
+        "dpr": 2,
+        "logical": "360x640"
+      },
+      "pass": true,
+      "name": "scale/phone_360x640"
+    },
+    {
+      "detail": {
+        "viewport": "phone_375x667",
+        "sideMarginPx": 0,
+        "topMarginPx": 0.1,
+        "stagePx": "375.0x666.6",
+        "scale": 0.6944,
+        "portraitLocked": true,
+        "pass": true,
+        "dpr": 2,
+        "logical": "375x667"
+      },
+      "pass": true,
+      "name": "scale/phone_375x667"
+    },
+    {
+      "detail": {
+        "viewport": "phone_375x812",
+        "sideMarginPx": 0,
+        "topMarginPx": 72.6,
+        "stagePx": "375.0x666.6",
+        "scale": 0.6944,
+        "portraitLocked": true,
+        "pass": true,
+        "dpr": 3,
+        "logical": "375x812"
+      },
+      "pass": true,
+      "name": "scale/phone_375x812"
+    },
+    {
+      "detail": {
+        "viewport": "phone_390x844",
+        "sideMarginPx": 0,
+        "topMarginPx": 75.3,
+        "stagePx": "390.0x693.3",
+        "scale": 0.7222,
+        "portraitLocked": true,
+        "pass": true,
+        "dpr": 3,
+        "logical": "390x844"
+      },
+      "pass": true,
+      "name": "scale/phone_390x844"
+    },
+    {
+      "detail": {
+        "viewport": "phone_412x915",
+        "sideMarginPx": 0,
+        "topMarginPx": 91.2,
+        "stagePx": "412.0x732.4",
+        "scale": 0.7629,
+        "portraitLocked": true,
+        "pass": true,
+        "dpr": 2.625,
+        "logical": "412x915"
+      },
+      "pass": true,
+      "name": "scale/phone_412x915"
+    },
+    {
+      "detail": {
+        "viewport": "phone_430x932",
+        "sideMarginPx": 0,
+        "topMarginPx": 83.7,
+        "stagePx": "430.0x764.4",
+        "scale": 0.7962,
+        "portraitLocked": true,
+        "pass": true,
+        "dpr": 3,
+        "logical": "430x932"
+      },
+      "pass": true,
+      "name": "scale/phone_430x932"
+    },
+    {
+      "detail": {
+        "viewport": "tablet_768x1024",
+        "sideMarginPx": 96,
+        "topMarginPx": 0,
+        "stagePx": "576.0x1024.0",
+        "scale": 1.0666,
+        "portraitLocked": true,
+        "pass": true,
+        "dpr": 2,
+        "logical": "768x1024"
+      },
+      "pass": true,
+      "name": "scale/tablet_768x1024"
+    },
+    {
+      "detail": {
+        "viewport": "desktop_1280x720",
+        "sideMarginPx": 437.5,
+        "topMarginPx": 0,
+        "stagePx": "405.0x720.0",
+        "scale": 0.75,
+        "portraitLocked": true,
+        "pass": true,
+        "dpr": 1,
+        "logical": "1280x720"
+      },
+      "pass": true,
+      "name": "scale/desktop_1280x720"
+    },
+    {
+      "detail": {
+        "viewport": "desktop_1450x767",
+        "sideMarginPx": 509.2,
+        "topMarginPx": 0,
+        "stagePx": "431.4x767.0",
+        "scale": 0.7989,
+        "portraitLocked": true,
+        "pass": true,
+        "dpr": 1,
+        "logical": "1450x767"
+      },
+      "pass": true,
+      "name": "scale/desktop_1450x767"
+    },
+    {
+      "detail": {
+        "viewport": "desktop_1920x1080",
+        "sideMarginPx": 656.2,
+        "topMarginPx": 0,
+        "stagePx": "607.5x1080.0",
+        "scale": 1.125,
+        "portraitLocked": true,
+        "pass": true,
+        "dpr": 1,
+        "logical": "1920x1080"
+      },
+      "pass": true,
+      "name": "scale/desktop_1920x1080"
+    }
+  ],
+  "pass": true,
+  "exported_at": "2026-12-25T15:44:35",
+  "total": 45
+}

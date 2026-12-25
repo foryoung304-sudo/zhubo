@@ -1054,6 +1054,11 @@ _G.drawChapterCards = drawChapterCards
 -- 8. 交互点击区域管理 (Click Hit-testing)
 -- ============================================================================
 local clickableButtons = {}
+local feelHooks = nil
+
+local function setFeelHooks(hooks)
+    feelHooks = hooks
+end
 
 local function registerButton(id, x, y, w, h, onClick)
     table.insert(clickableButtons, { id = id, x = x, y = y, w = w, h = h, onClick = onClick })
@@ -1069,6 +1074,9 @@ local function handleScreenClick(x, y)
     for _, btn in ipairs(clickableButtons) do
         if x >= btn.x and x <= btn.x + btn.w and y >= btn.y and y <= btn.y + btn.h then
             if btn.onClick then
+                if feelHooks and feelHooks.playSfx and btn.id ~= "btn_mute_toggle" then
+                    feelHooks.playSfx("click")
+                end
                 btn.onClick()
                 return true
             end
@@ -1119,13 +1127,33 @@ local function drawButton(id, x, y, w, h, text, bgColor, textColor, onClick)
 end
 
 local function drawHeaderHUD(titleText)
+    -- 背景：按当前排班时段渲染房间插画 + 可读暗色遮罩（仅真实 NanoVG 上下文存在时执行，不影响审计无头桩）
+    if feelHooks and nvgContext ~= nil then
+        local roomKey = feelHooks.resolveRoomBg(gameState)
+        feelHooks.drawCover(nvgContext, roomKey, 0, 0, windowWidth, windowHeight, 1.0, 0.5)
+        local scrimAlpha = (gameState.screen == "Screen-02") and 168 or 196
+        nvgBeginPath(nvgContext)
+        nvgRect(nvgContext, 0, 0, windowWidth, windowHeight)
+        nvgFillColor(nvgContext, nvgRGBA(12, 15, 26, scrimAlpha))
+        nvgFill(nvgContext)
+    end
+
     -- Top HUD Bar
     nvgBeginPath(nvgContext)
     nvgRect(nvgContext, 0, 0, windowWidth, 90)
-    nvgFillColor(nvgContext, nvgRGBA(24, 28, 44, 255))
+    nvgFillColor(nvgContext, nvgRGBA(20, 24, 40, 232))
     nvgFill(nvgContext)
 
-    drawText(20, 16, titleText or "《从小主播到顶流》", 24, 255, 255, 255, 255)
+    drawText(20, 16, titleText or "《从小主播到顶流》", 22, 255, 255, 255, 255)
+
+    -- 静音开关（所有非直播屏共用，右上角）
+    if feelHooks and nvgContext ~= nil then
+        local muted = feelHooks.isMuted()
+        local bg = muted and nvgRGBA(71, 85, 105, 235) or nvgRGBA(236, 72, 153, 225)
+        drawButton("btn_mute_toggle", windowWidth - 88, 12, 74, 30, muted and "已静音" or "声音开", bg, nvgRGBA(255, 255, 255, 255), function()
+            feelHooks.toggleMute()
+        end)
+    end
 
     -- 5 Dimensions values
     local fd = gameState.fiveDim
@@ -1202,6 +1230,19 @@ local function renderScreen01()
     drawButton("btn_view_gallery", 40, 670, 460, 44, "查看 50 格结局图鉴与天赋", nvgRGBA(30, 41, 59, 255), nvgRGBA(148, 163, 184, 255), function()
         gameState.screen = "Screen-09"
     end)
+
+    -- 主播形象定妆预览卡（底部留白区，不遮挡按钮）
+    if feelHooks and nvgContext ~= nil then
+        nvgBeginPath(nvgContext)
+        nvgRoundedRect(nvgContext, 40, 732, 460, 202, 12)
+        nvgFillColor(nvgContext, nvgRGBA(20, 25, 42, 225))
+        nvgFill(nvgContext)
+        feelHooks.drawRoundedCover(nvgContext, "streamer_normal", 54, 744, 118, 178, 10, 1.0, 0.34)
+        drawText(188, 756, "初始主播：小星", 20, 255, 255, 255, 255)
+        drawText(188, 788, "日系二次元 · 直播间全屏立绘 + 6种表情差分", 14, 244, 114, 182, 255)
+        drawText(188, 816, "支持实时弹幕互动、时段背景切换、NPC连麦对话", 14, 203, 213, 225, 255)
+        drawText(188, 844, "配乐：Lo-Fi 循环 BGM + 6套交互音效（右上可静音）", 13, 148, 163, 184, 255)
+    end
 end
 
 -- Screen-02: 直播排班配置
@@ -1275,6 +1316,22 @@ local function renderScreen02()
         end
         gameState.screen = "Screen-03"
     end)
+
+    -- 当前时段房间灯光预览卡（随点选早/午/晚/深夜即时切换 room_day / room_night / room_late_night）
+    if feelHooks and nvgContext ~= nil then
+        local roomKey = feelHooks.resolveRoomBg(gameState)
+        local rLabel = feelHooks.roomLabel(roomKey)
+        nvgBeginPath(nvgContext)
+        nvgRoundedRect(nvgContext, 40, 712, 460, 218, 12)
+        nvgFillColor(nvgContext, nvgRGBA(20, 25, 42, 228))
+        nvgFill(nvgContext)
+        feelHooks.drawRoundedCover(nvgContext, roomKey, 54, 724, 150, 194, 10, 1.0, 0.5)
+        drawText(220, 738, "直播间场景预览 · " .. rLabel, 19, 250, 204, 21, 255)
+        drawText(220, 772, "早/午/下午场 -> 白天自然光房间", 14, 203, 213, 225, 255)
+        drawText(220, 798, "黄金档 (18-22) -> 霓虹夜晚直播间", 14, 203, 213, 225, 255)
+        drawText(220, 824, "深夜档 (22-02) -> 深夜微光直播间", 14, 203, 213, 225, 255)
+        drawText(220, 862, "当前时段: " .. tostring(gameState.schedule.timeSlot), 13, 148, 163, 184, 255)
+    end
 end
 
 -- Screen-03: 直播进行时 · 事件卡连续交互 (含 Ops-A 时机条)
@@ -1606,6 +1663,16 @@ local function renderScreen05()
             end)
         end
     end
+
+    -- 章末结算关键事件插图（event_chapter_end，等比无拉伸）
+    if feelHooks and nvgContext ~= nil then
+        nvgBeginPath(nvgContext)
+        nvgRoundedRect(nvgContext, 40, 504, 460, 426, 14)
+        nvgFillColor(nvgContext, nvgRGBA(20, 25, 42, 232))
+        nvgFill(nvgContext)
+        feelHooks.drawRoundedCover(nvgContext, "event_chapter_end", 54, 518, 432, 368, 10, 1.0, 0.36)
+        drawText(58, 896, "章末高光 · 第 " .. tostring(gameState.currentChapter) .. " 章结算纪念", 16, 250, 204, 21, 255)
+    end
 end
 
 -- Screen-06: 中途暴毙结算页
@@ -1643,6 +1710,10 @@ local function renderScreen06()
     drawButton("btn_restart_game", 40, 410, 460, 48, "收下教训 · 重摆一个摊 (再来一局)", nvgRGBA(71, 85, 105, 255), nvgRGBA(255, 255, 255, 255), function()
         resetGameState()
     end)
+
+    if feelHooks and nvgContext ~= nil then
+        feelHooks.drawRoundedCover(nvgContext, "streamer_aggrieved", 110, 486, 320, 430, 14, 0.95, 0.32)
+    end
 end
 
 -- Screen-07: 主线收场与隐藏结局共用；结局类型来自编号，不推断玩家已经通关。
@@ -1674,6 +1745,10 @@ local function renderScreen07()
     drawButton("btn_gallery_clear", 40, 360, 460, 48, "前往 50 格结局图鉴陈列室", nvgRGBA(59, 130, 246, 255), nvgRGBA(255, 255, 255, 255), function()
         gameState.screen = "Screen-09"
     end)
+
+    if feelHooks and nvgContext ~= nil then
+        feelHooks.drawRoundedCover(nvgContext, "event_chapter_end", 100, 436, 340, 480, 14, 0.96, 0.36)
+    end
 end
 
 -- Screen-08: 结局分享卡弹窗 (独立成行 · 勘误 P4-4)
@@ -1691,6 +1766,11 @@ local function renderScreen08()
     nvgRoundedRect(nvgContext, cardX, cardY, cardW, cardH, 16)
     nvgFillColor(nvgContext, nvgRGBA(24, 30, 50, 255))
     nvgFill(nvgContext)
+
+    if feelHooks and nvgContext ~= nil then
+        local portrait = gameState.isDead and "streamer_aggrieved" or "streamer_happy"
+        feelHooks.drawAvatarCircle(nvgContext, portrait, cardX + cardW - 62, cardY + 62, 42, 250, 204, 21, 235, 1.5)
+    end
 
     drawText(cardX + 25, cardY + 25, "星播生涯结局卡", 24, 250, 204, 21, 255)
     drawText(cardX + 25, cardY + 65, "主角: " .. gameState.playerName .. "  |  结局编号: " .. eid, 18, 203, 213, 225, 255)

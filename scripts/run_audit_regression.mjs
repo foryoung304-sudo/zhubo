@@ -13,7 +13,7 @@ fs.mkdirSync(out, { recursive: true });
 const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'zhubo-audit-'));
 for (const dir of ['maker', 'data', 'scripts']) fs.cpSync(path.join(repo, dir), path.join(sandbox, dir), { recursive: true });
 for (const name of fs.readdirSync(repo).filter(n => n.endsWith('.md'))) fs.copyFileSync(path.join(repo, name), path.join(sandbox, name));
-for (const dir of ['cp2', 'cp3', 'cp4']) fs.mkdirSync(path.join(sandbox, 'rebuild', dir), { recursive: true });
+for (const dir of ['cp2', 'cp3', 'cp4', 'feel-batch']) fs.mkdirSync(path.join(sandbox, 'rebuild', dir), { recursive: true });
 // Historical harnesses have absolute evidence paths. Relocate their copies, never the originals.
 function relocate(dir) {
   for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -61,7 +61,8 @@ lua('scripts/audit_regression.lua');
 if (full) {
   for (const [script, file] of [
     ['cp4_reg_flow', 'flow_test'], ['cp4_reg_gaps', 'gaps_test'], ['cp4_reg_meme', 'meme_test'], ['cp4_dedupe_test', 'dedupe_test'],
-  ]) lua(`scripts/${script}.lua`, `rebuild/cp4/${file}.json`);
+    ['feel_batch_test', 'feel_batch_test'],
+  ]) lua(`scripts/${script}.lua`, file === 'feel_batch_test' ? 'rebuild/feel-batch/feel_batch_test.json' : `rebuild/cp4/${file}.json`);
   for (const name of ['test_cards', 'validate_transcription', 'test_stage2_core_loop', 'test_audit_death']) {
     const result = spawnSync(process.execPath, [`scripts/${name}.mjs`], { cwd: sandbox, timeout: 90000, encoding: 'utf8', windowsHide: true });
     const log = (result.stdout || '') + (result.stderr || '');
